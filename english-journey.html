@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Journey — رحلتك مع الإنجليزي</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cairo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161b24;
+  --surface2: #1e2535;
+  --border: rgba(255,255,255,0.07);
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: rgba(201,168,76,0.15);
+  --text: #e8e4d9;
+  --text-dim: #8a8578;
+  --green: #4caf7d;
+  --green-dim: rgba(76,175,125,0.15);
+  --blue: #5b9bd5;
+  --blue-dim: rgba(91,155,213,0.15);
+  --red: #e05252;
+  --red-dim: rgba(224,82,82,0.15);
+  --purple: #9b7fe8;
+  --purple-dim: rgba(155,127,232,0.15);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Cairo',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+/* NAV */
+nav { position:sticky; top:0; z-index:100; background:rgba(13,15,20,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px; }
+.nav-logo { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--gold); letter-spacing:0.05em; }
+.nav-tabs { display:flex; gap:4px; }
+.nav-tab { padding:6px 14px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--text-dim); transition:all 0.2s; border:none; background:none; font-family:'Cairo',sans-serif; }
+.nav-tab:hover { color:var(--text); background:var(--surface2); }
+.nav-tab.active { color:var(--gold); background:var(--gold-dim); }
+.streak-badge { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--gold); background:var(--gold-dim); padding:5px 12px; border-radius:20px; border:1px solid rgba(201,168,76,0.3); }
+
+/* PAGES */
+.page { display:none; padding:2rem; max-width:900px; margin:0 auto; }
+.page.active { display:block; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* HERO */
+.hero { text-align:center; padding:3rem 1rem 2rem; }
+.hero h1 { font-family:'Playfair Display',serif; font-size:2.8rem; color:var(--gold); line-height:1.2; margin-bottom:0.5rem; }
+.hero p { color:var(--text-dim); font-size:1rem; margin-bottom:2rem; }
+
+/* DAILY PLAN */
+.plan-grid { display:flex; flex-direction:column; gap:12px; }
+.plan-step { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem 1.3rem; display:flex; gap:14px; align-items:flex-start; transition:border-color 0.2s; cursor:pointer; }
+.plan-step:hover { border-color:var(--gold); }
+.plan-step.done { border-color:var(--green); background:rgba(76,175,125,0.05); }
+.step-num { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:12px; font-weight:700; flex-shrink:0; }
+.step-body { flex:1; }
+.step-title { font-size:15px; font-weight:600; margin-bottom:4px; }
+.step-desc { font-size:13px; color:var(--text-dim); line-height:1.7; }
+.step-tag { display:inline-block; font-size:11px; padding:2px 9px; border-radius:10px; margin-top:6px; }
+.step-check { width:22px; height:22px; border-radius:6px; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:4px; cursor:pointer; transition:all 0.2s; }
+.step-check.checked { background:var(--green); border-color:var(--green); }
+
+/* CHANNELS */
+.channels-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:1rem; }
+.channel-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem 1.3rem; text-decoration:none; color:inherit; transition:all 0.2s; display:block; }
+.channel-card:hover { border-color:var(--blue); transform:translateY(-2px); }
+.channel-name { font-size:14px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.channel-desc { font-size:12px; color:var(--text-dim); line-height:1.6; }
+.channel-level { font-size:11px; padding:2px 9px; border-radius:10px; margin-top:8px; display:inline-block; background:var(--blue-dim); color:var(--blue); }
+
+/* PROGRESS */
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:1.5rem; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem; text-align:center; }
+.stat-num { font-family:'Space Mono',monospace; font-size:2rem; font-weight:700; }
+.stat-label { font-size:12px; color:var(--text-dim); margin-top:4px; }
+.bar-wrap { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.2rem 1.5rem; margin-bottom:10px; }
+.bar-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.bar-name { font-size:14px; font-weight:600; }
+.bar-pct { font-family:'Space Mono',monospace; font-size:13px; color:var(--text-dim); }
+.bar-track { height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+.bar-fill { height:8px; border-radius:4px; transition:width 1s ease; }
+
+/* WORDS */
+.word-input-row { display:flex; gap:10px; margin-bottom:1rem; }
+.word-input-row input, .word-input-row textarea { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--text); font-family:'Cairo',sans-serif; font-size:14px; outline:none; transition:border-color 0.2s; }
+.word-input-row input:focus, .word-input-row textarea:focus { border-color:var(--gold); }
+.word-input-row input { flex:1; }
+.word-input-row textarea { flex:2; resize:none; height:42px; }
+.btn { padding:10px 20px; border-radius:10px; border:none; font-family:'Cairo',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.btn-gold { background:var(--gold); color:#0d0f14; }
+.btn-gold:hover { background:var(--gold-light); }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+.words-list { display:flex; flex-direction:column; gap:8px; margin-top:1rem; }
+.word-item { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:0.9rem 1.2rem; display:flex; justify-content:space-between; align-items:center; }
+.word-en { font-family:'Space Mono',monospace; font-size:14px; font-weight:700; color:var(--gold); }
+.word-def { font-size:13px; color:var(--text-dim); margin-top:3px; }
+.word-date { font-size:11px; color:var(--text-dim); }
+.word-del { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:16px; padding:4px; }
+.word-del:hover { color:var(--red); }
+
+/* AI TEST */
+.test-area { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.5rem; }
+.test-question { font-size:1rem; font-weight:600; margin-bottom:1.2rem; line-height:1.7; direction:ltr; text-align:left; }
+.test-options { display:flex; flex-direction:column; gap:8px; margin-bottom:1.2rem; }
+.test-opt { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:11px 16px; font-size:14px; cursor:pointer; transition:all 0.2s; text-align:left; direction:ltr; font-family:'Cairo',sans-serif; color:var(--text); }
+.test-opt:hover { border-color:var(--gold); }
+.test-opt.correct { border-color:var(--green); background:var(--green-dim); color:var(--green); }
+.test-opt.wrong { border-color:var(--red); background:var(--red-dim); color:var(--red); }
+.test-opt.selected { border-color:var(--blue); }
+.test-loading { text-align:center; padding:2rem; color:var(--text-dim); font-size:14px; }
+.test-result { text-align:center; padding:1.5rem; }
+.result-score { font-family:'Space Mono',monospace; font-size:3rem; font-weight:700; color:var(--gold); }
+.ai-response { background:var(--surface2); border-radius:12px; padding:1rem 1.2rem; font-size:14px; line-height:1.8; color:var(--text); border-right:3px solid var(--purple); margin-top:1rem; }
+
+/* MOTIVATION */
+.quote-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2rem; text-align:center; margin-bottom:1.5rem; position:relative; overflow:hidden; }
+.quote-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--gold),var(--purple),var(--blue)); }
+.quote-text { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--gold); line-height:1.6; margin-bottom:0.5rem; }
+.quote-sub { font-size:13px; color:var(--text-dim); }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:1rem; }
+.cal-day { aspect-ratio:1; border-radius:8px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-dim); font-family:'Space Mono',monospace; cursor:pointer; transition:all 0.2s; border:1px solid transparent; }
+.cal-day.done { background:var(--green-dim); color:var(--green); border-color:rgba(76,175,125,0.3); }
+.cal-day.today { border-color:var(--gold); color:var(--gold); }
+.cal-day:hover { border-color:var(--border); }
+
+/* SECTION HEADERS */
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+.section-title { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--gold); }
+.section-sub { font-size:13px; color:var(--text-dim); margin-top:2px; }
+.divider { height:1px; background:var(--border); margin:1.5rem 0; }
+.tag-words { background:var(--gold-dim); color:var(--gold); }
+.tag-grammar { background:var(--purple-dim); color:var(--purple); }
+.tag-listen { background:var(--blue-dim); color:var(--blue); }
+.tag-write { background:var(--green-dim); color:var(--green); }
+
+@media(max-width:600px) {
+  nav { padding:0 1rem; }
+  .nav-tabs { display:none; }
+  .page { padding:1rem; }
+  .hero h1 { font-size:1.8rem; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">English Journey</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">الرئيسية</button>
+    <button class="nav-tab" onclick="showPage('words')">كلماتي</button>
+    <button class="nav-tab" onclick="showPage('test')">اختبار اليوم</button>
+    <button class="nav-tab" onclick="showPage('progress')">تقدمي</button>
+    <button class="nav-tab" onclick="showPage('channels')">القنوات</button>
+    <button class="nav-tab" onclick="showPage('motivation')">تشجيع</button>
+  </div>
+  <div class="streak-badge">🔥 <span id="streak-num">0</span> يوم</div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>رحلتك مع الإنجليزي</h1>
+    <p>خطتك اليومية — خطوة خطوة نحو الإتقان</p>
+  </div>
+
+  <div class="section-header">
+    <div>
+      <div class="section-title">خطة اليوم</div>
+      <div class="section-sub" id="today-date"></div>
+    </div>
+    <div id="home-progress-txt" style="font-family:'Space Mono',monospace;font-size:13px;color:var(--text-dim);">0 / 6</div>
+  </div>
+
+  <div class="plan-grid">
+    <div class="plan-step" id="step0" onclick="toggleStep(0)">
+      <div class="step-num" style="background:var(--blue-dim);color:var(--blue);">01</div>
+      <div class="step-body">
+        <div class="step-title">الاستماع الصباحي</div>
+        <div class="step-desc">ابدأ يومك بالاستماع لمحتوى إنجليزي تحبه أثناء أنشطتك الصباحية لتعويد أذنك على اللغة.</div>
+        <span class="step-tag tag-listen">استماع</span>
+      </div>
+      <div class="step-check" id="check0">✓</div>
+    </div>
+
+    <div class="plan-step" id="step1" onclick="toggleStep(1)">
+      <div class="step-num" style="background:var(--gold-dim);color:var(--gold);">02</div>
+      <div class="step-body">
+        <div class="step-title">مرحلة البناء — 10 كلمات</div>
+        <div class="step-desc">سجّل 10 كلمات جديدة واكتب شرحاً مبسطاً لكل كلمة بالإنجليزي (مش ترجمة) لربط المعنى في ذهنك.</div>
+        <span class="step-tag tag-words">مفردات</span>
+      </div>
+      <div class="step-check" id="check1">✓</div>
+    </div>
+
+    <div class="plan-step" id="step2" onclick="toggleStep(2)">
+      <div class="step-num" style="background:var(--purple-dim);color:var(--purple);">03</div>
+      <div class="step-body">
+        <div class="step-title">الاستراحة الذكية — التعلم السلبي</div>
+        <div class="step-desc">خلال فترات الراحة، شغّل بودكاست أو حلقات مسلسل في الخلفية — اللغة تفضل حاضرة بدون جهد.</div>
+        <span class="step-tag tag-listen">استماع سلبي</span>
+      </div>
+      <div class="step-check" id="check2">✓</div>
+    </div>
+
+    <div class="plan-step" id="step3" onclick="toggleStep(3)">
+      <div class="step-num" style="background:var(--blue-dim);color:var(--blue);">04</div>
+      <div class="step-body">
+        <div class="step-title">مرحلة الاستمتاع — فيلم كامل</div>
+        <div class="step-desc">اتفرج على فيلم كامل بالإنجليزي مع الترجمة الإنجليزية (مش العربية) عشان تربط النطق بالكتابة.</div>
+        <span class="step-tag tag-listen">استماع + قراءة</span>
+      </div>
+      <div class="step-check" id="check3">✓</div>
+    </div>
+
+    <div class="plan-step" id="step4" onclick="toggleStep(4)">
+      <div class="step-num" style="background:var(--gold-dim);color:var(--gold);">05</div>
+      <div class="step-body">
+        <div class="step-title">تثبيت المعلومات قبل النوم</div>
+        <div class="step-desc">راجع الـ 10 كلمات اللي كتبتها الصبح، وانطقها بنفس الطريقة اللي سمعتها في المحتوى الأصلي.</div>
+        <span class="step-tag tag-words">مراجعة</span>
+      </div>
+      <div class="step-check" id="check4">✓</div>
+    </div>
+
+    <div class="plan-step" id="step5" onclick="toggleStep(5)">
+      <div class="step-num" style="background:var(--green-dim);color:var(--green);">06</div>
+      <div class="step-body">
+        <div class="step-title">خاتمة اليوم — جُمَل من إنشائك</div>
+        <div class="step-desc">اختر 5 كلمات من اللي تعلمتهم وضعها في جُمَل تعبّر عن مواقف يومية حقيقية من حياتك.</div>
+        <span class="step-tag tag-write">كتابة</span>
+      </div>
+      <div class="step-check" id="check5">✓</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-header">
+    <div class="section-title">ملخص اليوم</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="today-words" style="color:var(--gold);">0</div>
+      <div class="stat-label">كلمة اليوم</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="today-steps" style="color:var(--green);">0</div>
+      <div class="stat-label">خطوات منجزة</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="streak-num2" style="color:var(--purple);">0</div>
+      <div class="stat-label">أيام متتالية</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="total-words-home" style="color:var(--blue);">0</div>
+      <div class="stat-label">إجمالي الكلمات</div>
+    </div>
+  </div>
+</div>
+
+<!-- WORDS -->
+<div class="page" id="page-words">
+  <div class="section-header">
+    <div>
+      <div class="section-title">بنك كلماتي</div>
+      <div class="section-sub">سجّل كلماتك الجديدة هنا كل يوم</div>
+    </div>
+    <span id="word-count-badge" style="font-family:'Space Mono',monospace;font-size:13px;color:var(--text-dim);">0 كلمة</span>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:1.5rem;">
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <input id="new-word" type="text" placeholder="الكلمة بالإنجليزي — مثلاً: resilient" style="flex:1;min-width:150px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
+      <input id="new-pron" type="text" placeholder="النطق — مثلاً: ri-ZIL-yent" style="flex:1;min-width:140px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
+    </div>
+    <textarea id="new-def" placeholder="الشرح بالإنجليزي — مثلاً: able to recover quickly from difficulties" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;resize:none;height:70px;margin-bottom:10px;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+    <textarea id="new-sentence" placeholder="جُملة من إنشائك بالإنجليزي تستخدم الكلمة دي" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;resize:none;height:60px;margin-bottom:10px;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+    <button class="btn btn-gold" onclick="addWord()" style="width:100%;">+ أضف الكلمة</button>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;">
+    <input id="search-words" type="text" placeholder="ابحث في كلماتك..." onInput="filterWords()" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:13px;outline:none;min-width:150px;">
+    <button class="btn btn-outline" onclick="exportWords()" style="font-size:13px;">تصدير CSV</button>
+  </div>
+
+  <div id="words-list" class="words-list"></div>
+</div>
+
+<!-- TEST -->
+<div class="page" id="page-test">
+  <div class="section-header">
+    <div>
+      <div class="section-title">اختبار اليوم بالذكاء الاصطناعي</div>
+      <div class="section-sub">اختبار مخصص على كلماتك وقواعدك</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap;">
+    <button class="btn btn-gold" onclick="startTest('words')" style="flex:1;">اختبار المفردات</button>
+    <button class="btn btn-outline" onclick="startTest('grammar')" style="flex:1;">اختبار القواعد</button>
+    <button class="btn btn-outline" onclick="startTest('mixed')" style="flex:1;">مختلط</button>
+  </div>
+
+  <div id="test-container">
+    <div style="text-align:center;padding:3rem;color:var(--text-dim);">
+      <div style="font-size:2rem;margin-bottom:1rem;">🎯</div>
+      <div style="font-size:15px;">اضغط على نوع الاختبار اللي تحبه وهيبدأ فوراً</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="page" id="page-progress">
+  <div class="section-title" style="margin-bottom:1.2rem;">تقدمي في الرحلة</div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="p-total-words" style="color:var(--gold);">0</div>
+      <div class="stat-label">إجمالي الكلمات</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="p-streak" style="color:var(--green);">0</div>
+      <div class="stat-label">أيام متتالية</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="p-tests" style="color:var(--purple);">0</div>
+      <div class="stat-label">اختبارات أنهيتها</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="p-avg" style="color:var(--blue);">0%</div>
+      <div class="stat-label">متوسط الاختبارات</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-title" style="margin-bottom:1rem;">مستوى المهارات</div>
+
+  <div class="bar-wrap">
+    <div class="bar-top"><span class="bar-name">المفردات</span><span class="bar-pct" id="bar-words-pct">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="bar-words" style="width:0%;background:var(--gold);"></div></div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-top"><span class="bar-name">القواعد</span><span class="bar-pct" id="bar-grammar-pct">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="bar-grammar" style="width:0%;background:var(--purple);"></div></div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-top"><span class="bar-name">الاستماع</span><span class="bar-pct" id="bar-listen-pct">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="bar-listen" style="width:0%;background:var(--blue);"></div></div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-top"><span class="bar-name">الكتابة</span><span class="bar-pct" id="bar-write-pct">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="bar-write" style="width:0%;background:var(--green);"></div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title" style="margin-bottom:1rem;">سجل الاختبارات</div>
+  <div id="test-history" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
+<!-- CHANNELS -->
+<div class="page" id="page-channels">
+  <div class="section-title" style="margin-bottom:0.5rem;">القنوات المختارة ليك</div>
+  <div style="font-size:13px;color:var(--text-dim);margin-bottom:1.5rem;">قنوات مناسبة لمستوى A2 وأعلى</div>
+
+  <div class="channels-grid">
+    <a class="channel-card" href="https://www.youtube.com/@ZAmericanEnglish/videos" target="_blank">
+      <div class="channel-name">Z American English</div>
+      <div class="channel-desc">قناتك المفضلة — شرح الأمريكان إنجليش بأسلوب واضح ومنظم</div>
+      <span class="channel-level">A2 — B2</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/channel/UCdEPvAKHIY0bXJqW71mIANg" target="_blank">
+      <div class="channel-name">قناتك الثانية</div>
+      <div class="channel-desc">المحتوى اللي اخترته لنفسك لتحسين مستواك</div>
+      <span class="channel-level">A2 — B1</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/@EnglishwithLucy" target="_blank">
+      <div class="channel-name">English with Lucy</div>
+      <div class="channel-desc">من أفضل القنوات للمبتدئين — شرح واضح للقواعد والمفردات</div>
+      <span class="channel-level">A1 — B2</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/@VOALearningEnglish" target="_blank">
+      <div class="channel-name">VOA Learning English</div>
+      <div class="channel-desc">أخبار حقيقية بإنجليزي بطيء ومبسط — ممتاز للاستماع اليومي</div>
+      <span class="channel-level">A2 — B1</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/@bbclearningenglish" target="_blank">
+      <div class="channel-name">BBC Learning English</div>
+      <div class="channel-desc">من BBC — دروس يومية قصيرة للمفردات والقواعد مع سياق حقيقي</div>
+      <span class="channel-level">A2 — C1</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/@EnglishAddict" target="_blank">
+      <div class="channel-name">English Addict with Mr. Duncan</div>
+      <div class="channel-desc">بث مباشر يومي ومريح — ممتاز للاستماع السلبي وتعلم التعبيرات</div>
+      <span class="channel-level">A2 — B2</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/@RachelsEnglish" target="_blank">
+      <div class="channel-name">Rachel's English</div>
+      <div class="channel-desc">متخصصة في النطق الأمريكي — لو عايز تتكلم زي الأمريكان</div>
+      <span class="channel-level">B1 — C1</span>
+    </a>
+    <a class="channel-card" href="https://www.youtube.com/@SpokenEnglishPractice" target="_blank">
+      <div class="channel-name">Spoken English Practice</div>
+      <div class="channel-desc">تمارين محادثة يومية — اسمع وكرر وحسن نطقك</div>
+      <span class="channel-level">A2 — B2</span>
+    </a>
+  </div>
+</div>
+
+<!-- MOTIVATION -->
+<div class="page" id="page-motivation">
+  <div class="section-title" style="margin-bottom:1.2rem;">تشجيعك اليومي</div>
+
+  <div class="quote-card" id="quote-card">
+    <div class="quote-text" id="daily-quote">"Every expert was once a beginner."</div>
+    <div class="quote-sub" id="daily-quote-ar">كل خبير كان مبتدئاً في يوم من الأيام</div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:1.5rem;">
+    <button class="btn btn-outline" onclick="newQuote()" style="flex:1;font-size:13px;">اقتباس جديد</button>
+    <button class="btn btn-gold" onclick="markTodayDone()" style="flex:1;font-size:13px;">✓ إنهيت يومي اليوم</button>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:1.5rem;">
+    <div style="font-size:14px;font-weight:600;margin-bottom:1rem;">سجل الأيام — <span id="month-name"></span></div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+    <div style="display:flex;gap:12px;margin-top:12px;font-size:12px;color:var(--text-dim);">
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--green-dim);border:1px solid rgba(76,175,125,0.3);display:inline-block;"></span>يوم منجز</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;border:1px solid var(--gold);display:inline-block;"></span>اليوم</span>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;">
+    <div style="font-size:14px;font-weight:600;margin-bottom:1rem;">كلمة لنفسك</div>
+    <textarea id="my-note" placeholder="اكتب هنا أي حاجة تحفزك... هدفك، سبب تعلمك، أي حاجة..." style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;resize:none;height:100px;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+    <button class="btn btn-gold" onclick="saveNote()" style="margin-top:8px;width:100%;">احفظ</button>
+  </div>
+</div>
+
+<script>
+const QUOTES = [
+  {en:'"Every expert was once a beginner."', ar:'كل خبير كان مبتدئاً في يوم من الأيام'},
+  {en:'"The secret of getting ahead is getting started."', ar:'سر التقدم هو البدء'},
+  {en:'"It does not matter how slowly you go, as long as you do not stop."', ar:'لا يهم كم تكون بطيئاً طالما أنك لا تتوقف — كونفوشيوس'},
+  {en:'"A journey of a thousand miles begins with a single step."', ar:'رحلة الألف ميل تبدأ بخطوة واحدة'},
+  {en:'"Mistakes are proof that you are trying."', ar:'الأخطاء دليل على أنك تحاول'},
+  {en:'"Language is the road map of a culture."', ar:'اللغة هي خريطة الثقافة'},
+  {en:'"Dream big, start small, act now."', ar:'احلم كبيراً، ابدأ صغيراً، تصرف الآن'},
+  {en:'"Believe you can and you\'re halfway there."', ar:'آمن بأنك تستطيع وستكون قد قطعت نصف الطريق'},
+  {en:'"Practice makes perfect."', ar:'التدريب يصنع الإتقان'},
+  {en:'"You are braver than you believe, stronger than you seem."', ar:'أنت أشجع مما تعتقد، وأقوى مما تبدو عليه'}
+];
+
+const GRAMMAR_QUESTIONS = [
+  {q:'Choose the correct verb: "She ___ to work every day."', opts:['go','goes','going','gone'], ans:1},
+  {q:'Fill in: "I ___ a student." (to be)', opts:['am','is','are','be'], ans:0},
+  {q:'Past tense: "Yesterday I ___ to the market."', opts:['go','goes','went','going'], ans:2},
+  {q:'Which is correct?', opts:['He don\'t like coffee.','He doesn\'t like coffee.','He not like coffee.','He no like coffee.'], ans:1},
+  {q:'"There ___ many people in the street."', opts:['is','am','are','be'], ans:2},
+  {q:'Future: "I ___ visit you tomorrow."', opts:['will','am','was','did'], ans:0},
+  {q:'"She has ___ her homework already."', opts:['do','did','done','does'], ans:2},
+  {q:'Which question is correct?', opts:['Where you are from?','Where are you from?','Where from you are?','Where you from are?'], ans:1},
+  {q:'"I haven\'t seen him ___ last year."', opts:['for','since','ago','before'], ans:1},
+  {q:'Plural of "child" is:', opts:['childs','childes','children','child'], ans:2},
+];
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem('ej_data') || '{}'); } catch { return {}; }
+}
+function setData(d) { localStorage.setItem('ej_data', JSON.stringify(d)); }
+
+function getWords() { const d=getData(); return d.words||[]; }
+function saveWords(w) { const d=getData(); d.words=w; setData(d); }
+function getStreak() { const d=getData(); return d.streak||0; }
+function getDays() { const d=getData(); return d.days||[]; }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {home:0,words:1,test:2,progress:3,channels:4,motivation:5};
+  if (map[id]!==undefined) tabs[map[id]].classList.add('active');
+  if (id==='progress') updateProgress();
+  if (id==='motivation') renderCalendar();
+  if (id==='words') renderWords();
+}
+
+function toggleStep(i) {
+  const d=getData();
+  if (!d.steps) d.steps={};
+  const today=new Date().toDateString();
+  if (!d.steps[today]) d.steps[today]={};
+  d.steps[today][i] = !d.steps[today][i];
+  setData(d);
+  renderSteps();
+}
+
+function renderSteps() {
+  const d=getData();
+  const today=new Date().toDateString();
+  const s=d.steps&&d.steps[today]?d.steps[today]:{};
+  let done=0;
+  for(let i=0;i<6;i++){
+    const step=document.getElementById('step'+i);
+    const check=document.getElementById('check'+i);
+    if(s[i]){ step.classList.add('done'); check.classList.add('checked'); done++; }
+    else { step.classList.remove('done'); check.classList.remove('checked'); }
+  }
+  document.getElementById('home-progress-txt').textContent=done+' / 6';
+  document.getElementById('today-steps').textContent=done;
+}
+
+function addWord() {
+  const word=document.getElementById('new-word').value.trim();
+  const pron=document.getElementById('new-pron').value.trim();
+  const def=document.getElementById('new-def').value.trim();
+  const sentence=document.getElementById('new-sentence').value.trim();
+  if(!word) { alert('اكتب الكلمة الأول!'); return; }
+  const words=getWords();
+  words.unshift({word, pron, def, sentence, date:new Date().toLocaleDateString('ar-EG')});
+  saveWords(words);
+  document.getElementById('new-word').value='';
+  document.getElementById('new-pron').value='';
+  document.getElementById('new-def').value='';
+  document.getElementById('new-sentence').value='';
+  renderWords();
+  updateHomeStats();
+}
+
+function renderWords(filter='') {
+  const words=getWords();
+  const list=document.getElementById('words-list');
+  const f=filter.toLowerCase();
+  const filtered=f?words.filter(w=>w.word.toLowerCase().includes(f)):words;
+  document.getElementById('word-count-badge').textContent=words.length+' كلمة';
+  if(!filtered.length){ list.innerHTML='<div style="text-align:center;padding:2rem;color:var(--text-dim);font-size:14px;">لا توجد كلمات بعد — ابدأ بإضافة أول كلمة!</div>'; return; }
+  list.innerHTML=filtered.map((w,i)=>`
+    <div class="word-item">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="word-en">${w.word}</span>
+          ${w.pron?`<span style="font-size:12px;color:var(--text-dim);font-family:'Space Mono',monospace;">[${w.pron}]</span>`:''}
+        </div>
+        ${w.def?`<div class="word-def" style="direction:ltr;text-align:left;">${w.def}</div>`:''}
+        ${w.sentence?`<div style="font-size:12px;color:var(--purple);margin-top:4px;direction:ltr;text-align:left;font-style:italic;">"${w.sentence}"</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <span class="word-date">${w.date||''}</span>
+        <button class="word-del" onclick="deleteWord(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterWords() {
+  renderWords(document.getElementById('search-words').value);
+}
+
+function deleteWord(i) {
+  const words=getWords();
+  words.splice(i,1);
+  saveWords(words);
+  renderWords();
+  updateHomeStats();
+}
+
+function exportWords() {
+  const words=getWords();
+  if(!words.length){ alert('ما فيش كلمات للتصدير!'); return; }
+  const csv='Word,Pronunciation,Definition,Sentence,Date\n'+words.map(w=>`"${w.word}","${w.pron||''}","${w.def||''}","${w.sentence||''}","${w.date||''}"`).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='my-words.csv';
+  a.click();
+}
+
+const API_KEY_NOTE = '';
+
+async function startTest(type) {
+  const container = document.getElementById('test-container');
+  container.innerHTML = '<div class="test-loading">🤖 جاري تحضير اختبارك...</div>';
+
+  const words = getWords().slice(0,20);
+  let prompt = '';
+
+  if (type==='words' && words.length>=3) {
+    const sample = words.slice(0,10).map(w=>w.word).join(', ');
+    prompt = `You are an English teacher. Create a quiz of 5 multiple-choice questions to test understanding of these words: ${sample}. 
+For each question provide 4 options with one correct answer.
+Respond ONLY with valid JSON array, no markdown, no explanation:
+[{"q":"question","opts":["A","B","C","D"],"ans":0,"explain":"brief explanation in Arabic"}]`;
+  } else if (type==='grammar') {
+    prompt = `You are an English teacher for Arabic speakers at A2 level. Create 5 multiple-choice grammar questions.
+Respond ONLY with valid JSON array:
+[{"q":"question in English","opts":["A","B","C","D"],"ans":0,"explain":"brief explanation in Arabic"}]`;
+  } else {
+    const sample = words.length>=3 ? words.slice(0,5).map(w=>w.word).join(', ') : '';
+    prompt = `You are an English teacher for Arabic speakers at A2 level. Create a mixed quiz of 5 questions (mix of vocabulary${sample?' about: '+sample:''} and grammar).
+Respond ONLY with valid JSON array:
+[{"q":"question","opts":["A","B","C","D"],"ans":0,"explain":"brief explanation in Arabic"}]`;
+  }
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await resp.json();
+    let text = data.content.map(c=>c.text||'').join('');
+    text = text.replace(/```json|```/g,'').trim();
+    const questions = JSON.parse(text);
+    runQuiz(questions, type);
+  } catch(e) {
+    runQuiz(GRAMMAR_QUESTIONS.sort(()=>Math.random()-0.5).slice(0,5), type);
+  }
+}
+
+let quizState = {};
+
+function runQuiz(questions, type) {
+  quizState = {questions, type, current:0, score:0, answered:false};
+  showQuestion();
+}
+
+function showQuestion() {
+  const {questions, current} = quizState;
+  if (current >= questions.length) { showQuizResult(); return; }
+  const q = questions[current];
+  const container = document.getElementById('test-container');
+  container.innerHTML = `
+    <div class="test-area">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span style="font-size:12px;color:var(--text-dim);">سؤال ${current+1} من ${questions.length}</span>
+        <span style="font-size:12px;color:var(--gold);font-family:'Space Mono',monospace;">${quizState.score} ✓</span>
+      </div>
+      <div style="height:4px;background:var(--surface2);border-radius:2px;margin-bottom:1.2rem;overflow:hidden;">
+        <div style="height:4px;background:var(--gold);width:${Math.round((current/questions.length)*100)}%;border-radius:2px;transition:width 0.3s;"></div>
+      </div>
+      <div class="test-question">${q.q}</div>
+      <div class="test-options">
+        ${q.opts.map((o,i)=>`<button class="test-opt" id="topt${i}" onclick="pickAnswer(${i})">${o}</button>`).join('')}
+      </div>
+      <div id="explain-box"></div>
+      <button id="next-q-btn" class="btn btn-gold" onclick="nextQuestion()" style="display:none;width:100%;margin-top:1rem;">التالي ←</button>
+    </div>
+  `;
+  quizState.answered = false;
+}
+
+function pickAnswer(i) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.current];
+  for (let j=0;j<q.opts.length;j++) {
+    const btn = document.getElementById('topt'+j);
+    if (j===q.ans) btn.classList.add('correct');
+    else if (j===i && i!==q.ans) btn.classList.add('wrong');
+    btn.style.pointerEvents='none';
+  }
+  if (i===q.ans) quizState.score++;
+  if (q.explain) {
+    document.getElementById('explain-box').innerHTML=`<div class="ai-response">${q.explain}</div>`;
+  }
+  document.getElementById('next-q-btn').style.display='block';
+}
+
+function nextQuestion() {
+  quizState.current++;
+  showQuestion();
+}
+
+function showQuizResult() {
+  const {score, questions, type} = quizState;
+  const pct = Math.round((score/questions.length)*100);
+  const msg = pct>=80?'ممتاز! أنت بتتقدم بسرعة 🎉':pct>=60?'كويس جداً! استمر 💪':pct>=40?'معقول، راجع الكلمات دي تاني 📚':'خذ وقتك وراجع المحتوى من الأول 🔄';
+
+  const d=getData();
+  if(!d.testHistory) d.testHistory=[];
+  d.testHistory.unshift({type, score, total:questions.length, pct, date:new Date().toLocaleDateString('ar-EG')});
+  if(!d.skillScores) d.skillScores={words:0,grammar:0,listen:0,write:0};
+  if(type==='words') d.skillScores.words=Math.min(100,Math.round((d.skillScores.words||0)*0.7+pct*0.3));
+  if(type==='grammar') d.skillScores.grammar=Math.min(100,Math.round((d.skillScores.grammar||0)*0.7+pct*0.3));
+  if(type==='mixed') { d.skillScores.words=Math.min(100,Math.round((d.skillScores.words||0)*0.8+pct*0.2)); d.skillScores.grammar=Math.min(100,Math.round((d.skillScores.grammar||0)*0.8+pct*0.2)); }
+  setData(d);
+
+  document.getElementById('test-container').innerHTML=`
+    <div class="test-area">
+      <div class="test-result">
+        <div class="result-score">${score}/${questions.length}</div>
+        <div style="font-size:1.1rem;color:var(--text);margin:0.5rem 0;">${pct}%</div>
+        <div style="font-size:14px;color:var(--text-dim);margin-bottom:1.5rem;">${msg}</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="startTest('${type}')">اعمل تاني</button>
+          <button class="btn btn-outline" onclick="showPage('progress')">شوف تقدمي</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateProgress() {
+  const words=getWords();
+  const d=getData();
+  const tests=d.testHistory||[];
+  const scores=d.skillScores||{words:0,grammar:0,listen:0,write:0};
+  const streak=d.streak||0;
+  const avg=tests.length?Math.round(tests.slice(0,5).reduce((s,t)=>s+t.pct,0)/Math.min(5,tests.length)):0;
+
+  document.getElementById('p-total-words').textContent=words.length;
+  document.getElementById('p-streak').textContent=streak;
+  document.getElementById('p-tests').textContent=tests.length;
+  document.getElementById('p-avg').textContent=avg+'%';
+
+  const wordsScore=Math.min(100,Math.round(words.length/2));
+  const ws=Math.max(scores.words||0, wordsScore);
+  const gs=scores.grammar||0;
+  const ls=Math.min(100,Math.round((d.steps?Object.keys(d.steps).length:0)*3));
+  const wrs=Math.min(100,Math.round(words.filter(w=>w.sentence).length*3));
+
+  ['words','grammar','listen','write'].forEach((k,i)=>{
+    const vals=[ws,gs,ls,wrs];
+    document.getElementById('bar-'+k).style.width=vals[i]+'%';
+    document.getElementById('bar-'+k+'-pct').textContent=vals[i]+'%';
+  });
+
+  const hist=document.getElementById('test-history');
+  if(!tests.length){ hist.innerHTML='<div style="color:var(--text-dim);font-size:14px;">ما عملتش اختبار لحد دلوقتي</div>'; return; }
+  hist.innerHTML=tests.slice(0,10).map(t=>`
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0.9rem 1.2rem;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span style="font-size:14px;font-weight:600;">${t.type==='words'?'مفردات':t.type==='grammar'?'قواعد':'مختلط'}</span>
+        <span style="font-size:12px;color:var(--text-dim);margin-right:8px;">${t.date}</span>
+      </div>
+      <span style="font-family:'Space Mono',monospace;font-size:14px;color:${t.pct>=70?'var(--green)':t.pct>=50?'var(--gold)':'var(--red)'};">${t.pct}%</span>
+    </div>
+  `).join('');
+}
+
+function updateHomeStats() {
+  const words=getWords();
+  const today=new Date().toDateString();
+  const todayWords=words.filter(w=>{
+    const d=new Date(w.date);
+    return d.toDateString()===today;
+  }).length;
+  document.getElementById('today-words').textContent=todayWords;
+  document.getElementById('total-words-home').textContent=words.length;
+  const d=getData();
+  document.getElementById('streak-num').textContent=d.streak||0;
+  document.getElementById('streak-num2').textContent=d.streak||0;
+}
+
+function renderCalendar() {
+  const now=new Date();
+  const year=now.getFullYear();
+  const month=now.getMonth();
+  const days=getData().days||[];
+  const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('month-name').textContent=monthNames[month]+' '+year;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const grid=document.getElementById('calendar-grid');
+  let html='';
+  for(let i=1;i<=daysInMonth;i++){
+    const dateStr=new Date(year,month,i).toDateString();
+    const isToday=dateStr===new Date().toDateString();
+    const isDone=days.includes(dateStr);
+    html+=`<div class="cal-day ${isDone?'done':''} ${isToday?'today':''}">${i}</div>`;
+  }
+  grid.innerHTML=html;
+
+  const note=getData().myNote||'';
+  document.getElementById('my-note').value=note;
+}
+
+function markTodayDone() {
+  const d=getData();
+  if(!d.days) d.days=[];
+  const today=new Date().toDateString();
+  if(!d.days.includes(today)) {
+    d.days.push(today);
+    d.streak=(d.streak||0)+1;
+  }
+  setData(d);
+  renderCalendar();
+  document.getElementById('streak-num').textContent=d.streak;
+  document.getElementById('streak-num2').textContent=d.streak;
+  alert('أحسنت! يوم تاني منجز 🔥');
+}
+
+let qIdx=0;
+function newQuote() {
+  qIdx=(qIdx+1)%QUOTES.length;
+  document.getElementById('daily-quote').textContent=QUOTES[qIdx].en;
+  document.getElementById('daily-quote-ar').textContent=QUOTES[qIdx].ar;
+}
+
+function saveNote() {
+  const d=getData();
+  d.myNote=document.getElementById('my-note').value;
+  setData(d);
+  alert('تم الحفظ ✓');
+}
+
+function init() {
+  const now=new Date();
+  const opts={weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('today-date').textContent=now.toLocaleDateString('ar-EG',opts);
+  qIdx=Math.floor(Math.random()*QUOTES.length);
+  document.getElementById('daily-quote').textContent=QUOTES[qIdx].en;
+  document.getElementById('daily-quote-ar').textContent=QUOTES[qIdx].ar;
+  renderSteps();
+  updateHomeStats();
+  renderWords();
+}
+
+init();
+</script>
+</body>
+</html>
